@@ -25,7 +25,7 @@
     "copy_action",
     "cta_select",
     "engagement_topic_select",
-    "generate_lead",
+    "lead_confirmation_view",
     "lead_form_open",
     "lead_form_submit_attempt",
     "nav_select",
@@ -391,7 +391,7 @@
       "/engagements/success/": "engagement",
     }[window.location.pathname];
     if (successLead) {
-      trackOnce(`lead_success_${successLead}`, "generate_lead", {
+      trackOnce(`lead_confirmation_${successLead}`, "lead_confirmation_view", {
         lead_type: successLead,
         source_page: `/${successLead === "contact" ? "contact" : "engagements"}/`,
         placement: "success_page",
@@ -531,6 +531,11 @@
 
   const contactForm = document.querySelector(".contact-form:not(.engagement-form)");
   if (contactForm instanceof HTMLFormElement) {
+    const reasonField = contactForm.querySelector('select[name="reason"]');
+    if (reasonField instanceof HTMLSelectElement && !reasonField.value &&
+        new URLSearchParams(window.location.search).get("intent") === "audit") {
+      reasonField.value = "Digital acceleration audit";
+    }
     if (contactFocusButton) {
       contactFocusButton.addEventListener("click", () => {
         trackOnce("contact_form_open", "lead_form_open", {

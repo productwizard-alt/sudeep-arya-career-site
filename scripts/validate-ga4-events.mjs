@@ -19,7 +19,7 @@ const expectedEvents = new Set([
   "copy_action",
   "cta_select",
   "engagement_topic_select",
-  "generate_lead",
+  "lead_confirmation_view",
   "lead_form_open",
   "lead_form_submit_attempt",
   "nav_select",
@@ -142,7 +142,7 @@ check((script.match(/googletagmanager\.com\/gtag\/js\?id=G-C65RGRMMW1/gu) || [])
 check((script.match(/window\.gtag\("js",\s*new Date\(\)\)/gu) || []).length === 1, "Expected exactly one GA4 initialization");
 check(!/(case_study_slug|publication_slug|asset_type|cta_type|\bdestination\s*:)/u.test(script), "Legacy or non-allowlisted analytics parameter remains in script.js");
 check(!/trackEvent\(\s*"(?:click|scroll|file_download|form_start|form_submit|page_view)"/u.test(script), "Reserved Enhanced Measurement event is emitted manually");
-check(script.includes("trackOnce(`lead_success_${successLead}`"), "Success-page lead event is not protected by once-per-page deduplication");
+check(script.includes("trackOnce(`lead_confirmation_${successLead}`"), "Success-page lead event is not protected by once-per-page deduplication");
 check(script.includes("!analyticsAllowed") && script.includes("analyticsBlockedRoutes"), "Production-host or calculator-route event gating is missing");
 check(script.includes("document.addEventListener(\"click\"") && script.includes("}, true);"), "Delegated capture-phase interaction listener is missing");
 check(script.includes("sanitizeDestinationPath") && script.includes("approvedAnalyticsParameters.has(name)"), "Parameter sanitation is missing");

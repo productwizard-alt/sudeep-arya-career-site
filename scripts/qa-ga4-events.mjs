@@ -181,8 +181,8 @@ try {
 
   for (const [route, leadType] of [["/contact/success/", "contact"], ["/engagements/success/", "engagement"]]) {
     const page = await openPage(route);
-    const leads = await events(page, "generate_lead");
-    assert(leads.length === 1 && leads[0].parameters.lead_type === leadType, `${route}: success arrival emits one generate_lead`);
+    const leads = await events(page, "lead_confirmation_view");
+    assert(leads.length === 1 && leads[0].parameters.lead_type === leadType, `${route}: success arrival emits one confirmation view, not a lead`);
     await page.close();
   }
 
@@ -192,7 +192,7 @@ try {
     await page.locator('a[href^="https://calendly.com/"]').first().click();
     const calendar = await events(page, "calendar_open");
     assert(calendar.length === 1 && calendar[0].parameters.calendar_type === "recruiter", "Recruiter Calendly opening emits calendar_open, not a lead");
-    assert((await events(page, "generate_lead")).length === 0, "Calendly opening does not emit generate_lead");
+    assert((await events(page, "lead_confirmation_view")).length === 0, "Calendly opening does not emit a confirmation view");
 
     await stopElementAction(page, 'a[download][href$=".pdf"]');
     await page.locator('a[download][href$=".pdf"]').first().click();
